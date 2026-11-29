@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KFC QA ROCC Checklist & Action Plan</title>
+  <!-- Tailwind CSS & FontAwesome Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .page-break {
+        page-break-inside: avoid;
+      }
+      .shadow-md, .shadow-lg, .shadow-sm {
+        box-shadow: none !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 min-h-screen">
+
+  <!-- Header Banner -->
+  <header class="bg-[#C41230] text-white py-4 px-6 shadow-md no-print sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+      <div class="flex items-center space-x-3">
+        <i class="fa-solid fa-clipboard-check text-3xl"></i>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-wide uppercase">KFC QA ROCC AUDIT APP</h1>
+          <p class="text-xs text-red-100">Ghi nhận lỗi thực địa & tự động lọc xuất báo cáo khắc phục PDF</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button onclick="resetForm()" class="bg-white/10 hover:bg-white/20 text-white text-xs md:text-sm px-3 py-2 rounded-lg transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Làm mới
+        </button>
+        <button onclick="generatePDFReport()" class="bg-white text-[#C41230] hover:bg-red-50 font-bold text-xs md:text-sm px-4 py-2 rounded-lg shadow transition flex items-center">
+          <i class="fa-solid fa-file-pdf mr-2 text-red-600"></i> Xuất Báo Cáo Lỗi (PDF)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto p-4 md:p-6">
+
+    <!-- Store Information Card -->
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 no-print">
+      <h2 class="text-base font-bold text-[#C41230] uppercase mb-4 flex items-center">
+        <i class="fa-solid fa-store mr-2"></i> Thông Tin Đợt Đánh Giá Nhà Hàng
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+        <div class="md:col-span-2">
+          <label class="block text-gray-600 font-medium mb-1">Tên nhà hàng:</label>
+          <input type="text" id="storeName" value="KFC HOAN KIEM – HA NOI (HAN-HKL)" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-gray-600 font-medium mb-1">Mã CH / Địa chỉ:</label>
+          <input type="text" id="storeAddr" value="87 Phố Lò Sũ, Hoàn Kiếm, Hà Nội" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-gray-600 font-medium mb-1">Đánh giá viên (QA):</label>
+          <input type="text" id="qaName" value="Quang Vinh Le Canh" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-gray-600 font-medium mb-1">Quản lý ca / RGM:</label>
+          <input type="text" id="mgrName" value="Chị Linh" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-gray-600 font-medium mb-1">Ngày đánh giá:</label>
+          <input type="date" id="auditDate" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-gray-600 font-medium mb-1">Giờ bắt đầu kiểm tra:</label>
+          <input type="time" id="auditTime" value="10:42" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-gray-600 font-medium mb-1">Thời lượng đánh giá:</label>
+          <input type="text" id="auditDuration" value="2 h 27 m" placeholder="VD: 2 h 30 m" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-gray-600 font-medium mb-1">Loại hình đánh giá:</label>
+          <select id="auditType" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none font-medium text-gray-700">
+            <option value="3rd-P ROCC Audit">3rd-P ROCC Audit</option>
+            <option value="Kiểm tra QA Định kỳ nội bộ">Kiểm tra QA Định kỳ nội bộ</option>
+            <option value="Đánh giá An toàn Thực phẩm (ATTP)">Đánh giá An toàn Thực phẩm (ATTP)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audit Checklist Input Section -->
+    <section class="no-print">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800 flex items-center">
+            <i class="fa-solid fa-list-check text-red-600 mr-2"></i> Bảng Danh Mục Kiểm Tra (Checklist)
+          </h2>
+          <p class="text-xs text-gray-500">Mục nào vi phạm bấm chọn "LỖI" để chụp ảnh lỗi và tự viết/tải ảnh hướng dẫn khắc phục. Các mục "ĐẠT" sẽ tự ẩn khi xuất PDF.</p>
+        </div>
+        <div id="statsBadge" class="bg-red-50 text-red-700 font-semibold px-3 py-1.5 rounded-full text-xs border border-red-200">
+          Tổng lỗi ghi nhận: <span id="errorCount" class="font-bold text-base">0</span>
+        </div>
+      </div>
+
+      <!-- Checklist Items Container -->
+      <div id="checklistContainer" class="space-y-4">
+        <!-- Rendered by JavaScript -->
+      </div>
+
+      <!-- Bottom Submit Button -->
+      <div class="mt-8 text-center pb-12">
+        <button onclick="generatePDFReport()" class="bg-[#C41230] hover:bg-red-700 text-white font-bold text-base px-8 py-3.5 rounded-xl shadow-lg transition duration-200 flex items-center mx-auto">
+          <i class="fa-solid fa-file-pdf mr-2 text-xl"></i> Submit & Xuất Báo Cáo Lỗi (PDF)
+        </button>
+        <p class="text-xs text-gray-500 mt-2">Hệ thống sẽ giữ lại duy nhất các hạng mục vi phạm kèm hình ảnh và hướng dẫn khắc phục.</p>
+      </div>
+    </section>
+
+    <!-- PRINT VIEW: Hiển thị khi xuất PDF -->
+    <section id="printReportSection" class="print-only bg-white p-2">
+      <!-- Report Header -->
+      <div class="border-b-2 border-[#C41230] pb-4 mb-6">
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-2xl font-bold text-[#C41230] uppercase">BIÊN BẢN KHẮC PHỤC LỖI ROCC & ATTP</h1>
+            <p class="text-sm font-semibold text-gray-700 mt-1">HỆ THỐNG NHÀ HÀNG KFC VIỆT NAM</p>
+          </div>
+          <div class="text-right text-xs text-gray-600">
+            <p>Thời gian xuất: <span id="printGeneratedDate"></span></p>
+            <p class="text-red-600 font-bold text-sm mt-1">TỔNG LỖI CẦN KHẮC PHỤC: <span id="printTotalErrors">0</span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-8 gap-y-1.5 mt-4 text-xs bg-gray-50 p-3 rounded border border-gray-200">
+          <p><span class="font-bold text-gray-700">Nhà hàng:</span> <span id="printStoreName"></span></p>
+          <p><span class="font-bold text-gray-700">Đánh giá viên (QA):</span> <span id="printQaName"></span></p>
+          <p><span class="font-bold text-gray-700">Địa chỉ:</span> <span id="printStoreAddr"></span></p>
+          <p><span class="font-bold text-gray-700">Quản lý ca:</span> <span id="printMgrName"></span></p>
+          <p><span class="font-bold text-gray-700">Ngày đánh giá:</span> <span id="printAuditDate"></span> (<span id="printAuditTime"></span>)</p>
+          <p><span class="font-bold text-gray-700">Thời lượng đánh giá:</span> <span id="printAuditDuration"></span></p>
+          <p class="col-span-2"><span class="font-bold text-gray-700">Loại hình đánh giá:</span> <span id="printAuditType"></span></p>
+        </div>
+      </div>
+
+      <!-- Container danh sách chỉ các lỗi -->
+      <div id="printErrorsContainer" class="space-y-6">
+        <!-- Rendered items with error only -->
+      </div>
+
+      <!-- Ký biên bản -->
+      <div class="page-break grid grid-cols-2 gap-8 text-center text-xs mt-10 pt-6 border-t border-gray-300">
+        <div>
+          <p class="font-bold uppercase text-gray-700">ĐẠI DIỆN NHÀ HÀNG / QUẢN LÝ CA</p>
+          <p class="italic text-gray-500 mt-1">(Ký và ghi rõ họ tên)</p>
+          <div class="h-20"></div>
+        </div>
+        <div>
+          <p class="font-bold uppercase text-gray-700">ĐÁNH GIÁ VIÊN QA</p>
+          <p class="italic text-gray-500 mt-1">(Ký và ghi rõ họ tên)</p>
+          <div class="h-20"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Dữ liệu tiêu chuẩn ROCC được trích xuất từ biên bản thực tế
+    const checklistData = [
+      {
+        id: 1,
+        category: "An toàn thực phẩm",
+        code: "L1 (5.09)",
+        standard: "Các vật dụng vệ sinh (giẻ lau sàn, xô lau nhà, v.v.) phải có sẵn và được bảo quản sạch sẽ.",
+        defaultCorrective: "Treo toàn bộ dụng cụ vệ sinh lên giá treo đúng vị trí quy định. Vệ sinh sạch sẽ xô lau, giẻ lau sau khi dùng và phơi khô. Tuyệt đối không để dụng cụ vệ sinh trực tiếp dưới sàn nhà."
+      },
+      {
+        id: 2,
+        category: "An toàn thực phẩm",
+        code: "L1 (5.08) (B)",
+        standard: "Khăn lau được sử dụng và lưu trữ đúng cách trong xô chứa dung dịch khử trùng với nồng độ chính xác.",
+        defaultCorrective: "Ngâm khăn lau hoàn toàn ngập trong dung dịch khử trùng. Dùng giấy thử kiểm tra nồng độ Sanitizer đạt chuẩn (150 - 200 ppm). Dán nhãn phân biệt các xô khăn rõ ràng theo khu vực."
+      },
+      {
+        id: 3,
+        category: "An toàn thực phẩm",
+        code: "L1 (5.03) (B)",
+        standard: "Ô nhiễm chéo hoặc các điều kiện có thể dẫn đến ô nhiễm chéo không được phép xuất hiện.",
+        defaultCorrective: "Không đặt khăn lau khô hoặc vật dụng cá nhân lên bề mặt thiết bị chế biến (lò chiên, bàn soạn). Phân tách nghiêm ngặt dụng cụ tiếp xúc thực phẩm sống và thực phẩm chín."
+      },
+      {
+        id: 4,
+        category: "An toàn thực phẩm",
+        code: "L1 (5.01)",
+        standard: "Thực phẩm và bao bì được bảo quản đúng cách, trong tình trạng tốt; sản phẩm hư hỏng/thuốc nhân viên được tách biệt.",
+        defaultCorrective: "Bọc kín/đậy nắp toàn bộ thực phẩm trong tủ bảo quản. Dán nhãn date rõ ràng. Thuốc và tư trang cá nhân phải để tại tủ khóa cá nhân của nhân viên, không để trong bếp hoặc kho thực phẩm."
+      },
+      {
+        id: 5,
+        category: "An toàn thực phẩm",
+        code: "L1 (5.02)",
+        standard: "Công cụ dụng cụ và bề mặt tiếp xúc với thực phẩm được làm vệ sinh đúng cách, phơi khô và bảo quản tốt.",
+        defaultCorrective: "Rửa sạch dầu mỡ, khử trùng và phơi khô hoàn toàn dụng cụ trước khi lưu trữ. Đảm bảo bề mặt không còn cặn thực phẩm hay vết ố bám sau khi rửa."
+      },
+      {
+        id: 6,
+        category: "An toàn thực phẩm",
+        code: "L1 (1.01)",
+        standard: "Tiêu chuẩn sức khỏe nhân viên của Brand/BU được đăng tải rõ ràng cho nhân viên.",
+        defaultCorrective: "In và niêm yết Bảng Tiêu chuẩn sức khỏe nhân viên tại bảng tin nhà hàng hoặc lối vào ca của nhân viên để toàn bộ nhân viên nắm bắt và tuân thủ."
+      },
+      {
+        id: 7,
+        category: "Tiêu chuẩn thương hiệu",
+        code: "L1 An toàn PCCC",
+        standard: "An toàn phòng cháy chữa cháy tuân thủ quy định địa phương và tiêu chuẩn vận hành.",
+        defaultCorrective: "Giải phóng lối thoát hiểm và khu vực đặt bình chữa cháy, không để hàng hóa che chắn. Đặt bình chữa cháy đúng vị trí, kiểm tra hạn kiểm định và đảm bảo chốt khóa dễ thao tác."
+      },
+      {
+        id: 8,
+        category: "Tiêu chuẩn thương hiệu",
+        code: "L1 Thiết bị đạt chuẩn",
+        standard: "Tất cả thiết bị nhà hàng đều đạt tiêu chuẩn thực phẩm thương mại và được phê duyệt theo tiêu chuẩn vận hành.",
+        defaultCorrective: "Chỉ sử dụng các thiết bị thuộc danh mục được Brand/BU phê duyệt (Không dùng thiết bị không rõ nguồn gốc như nhãn hiệu Light Wind). Liên hệ phòng kỹ thuật bảo trì để làm thủ tục phê duyệt/thay thế."
+      },
+      {
+        id: 9,
+        category: "Tiêu chuẩn thương hiệu",
+        code: "L1 Hủy sản phẩm (Waste)",
+        standard: "Sản phẩm hết hạn hoặc không đạt nhiệt độ được hủy bỏ đúng cách, kèm theo hồ sơ truy xuất rõ ràng.",
+        defaultCorrective: "Chuyển toàn bộ sản phẩm hủy vào thùng chứa Waste có dán nhãn nhận diện rõ ràng. Ghi chép chi tiết chủng loại và số lượng vào sổ theo dõi hủy hàng (Waste Log) theo ca."
+      },
+      {
+        id: 10,
+        category: "Tiêu chuẩn thương hiệu",
+        code: "L1 Cảm quan sản phẩm",
+        standard: "Sản phẩm có hình thức đúng tiêu chuẩn vận hành (Ví dụ: Gà rán Hot & Spicy).",
+        defaultCorrective: "Huấn luyện lại nhân viên tẩm bột và chiên gà. Đảm bảo vảy xù đều, màu vàng óng, độ giòn đạt chuẩn, không bị trụi bột hoặc thiếu vảy."
+      },
+      {
+        id: 11,
+        category: "Tiêu chuẩn thương hiệu",
+        code: "L1 Nhiệt độ nấu chín",
+        standard: "Sản phẩm được chế biến theo tiêu chuẩn vận hành (Nhiệt độ sau khi chiên của gà đạt từ 85°C trở lên).",
+        defaultCorrective: "Sử dụng nhiệt kế đã hiệu chuẩn đo tâm miếng gà lớn nhất. Đảm bảo nhiệt độ sau chiên đạt tối thiểu 85°C (185°F). Nếu chưa đạt, lập tức chiên bù thời gian hoặc hủy mẻ gà theo quy chuẩn an toàn thực phẩm."
+      }
+    ];
+
+    const auditResults = {};
+
+    // Gán ngày mặc định là hôm nay
+    document.getElementById('auditDate').valueAsDate = new Date();
+
+    // Render danh sách tiêu chuẩn
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+
+      checklistData.forEach((item) => {
+        if (!auditResults[item.id]) {
+          auditResults[item.id] = {
+            status: "Đạt",
+            notes: "",
+            errorImageSrc: null,
+            correctiveText: item.defaultCorrective,
+            guideImageSrc: null
+          };
+        }
+
+        const res = auditResults[item.id];
+        const isError = res.status === "Lỗi";
+
+        const card = document.createElement('div');
+        card.id = `card-${item.id}`;
+        card.className = `p-4 rounded-xl border transition-all ${
+          isError ? 'bg-red-50/70 border-red-300 shadow-sm' : 'bg-white border-gray-200'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-bold px-2 py-0.5 rounded ${
+                  item.category.includes('An toàn') ? 'bg-orange-100 text-orange-800' : 'bg-blue-100 text-blue-800'
+                }">${item.category}</span>
+                <span class="text-xs font-mono font-bold text-red-600">${item.code}</span>
+              </div>
+              <h3 class="text-sm md:text-base font-semibold text-gray-800 leading-snug">${item.standard}</h3>
+            </div>
+
+            <!-- Nút chọn ĐẠT / LỖI -->
+            <div class="flex md:flex-col items-center gap-2 shrink-0">
+              <button onclick="setStatus(${item.id}, 'Đạt')" class="px-4 py-2 text-xs font-bold rounded-lg border transition ${
+                res.status === 'Đạt'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+              }">
+                <i class="fa-solid fa-circle-check mr-1"></i> ĐẠT
+              </button>
+              <button onclick="setStatus(${item.id}, 'Lỗi')" class="px-4 py-2 text-xs font-bold rounded-lg border transition ${
+                res.status === 'Lỗi'
+                  ? 'bg-red-600 text-white border-red-600 shadow-sm'
+                  : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+              }">
+                <i class="fa-solid fa-circle-xmark mr-1"></i> LỖI
+              </button>
+            </div>
+          </div>
+
+          <!-- Khu vực chi tiết vi phạm & Hướng dẫn khắc phục (Chỉ hiện khi bấm LỖI) -->
+          <div id="error-section-${item.id}" class="mt-4 pt-3 border-t border-red-200 ${isError ? 'block' : 'hidden'}">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              
+              <!-- CỘT 1: LỖI VI PHẠM THỰC TẾ -->
+              <div class="bg-white p-3.5 rounded-lg border border-red-200">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-red-700 flex items-center">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> 1. Ghi nhận lỗi vi phạm
+                  </span>
+                </div>
+                
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Mô tả vi phạm thực tế của QA:</label>
+                <textarea 
+                  rows="2" 
+                  placeholder="Ví dụ: Giẻ lau để dưới sàn cạnh bồn rửa; Nhiệt độ gà sau chiên chỉ đạt 81°C..." 
+                  class="w-full text-xs p-2 border border-red-300 rounded-lg focus:ring-1 focus:ring-red-500 outline-none mb-3"
+                  oninput="updateNotes(${item.id}, this.value)"
+                >${res.notes}</textarea>
+
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Ảnh lỗi vi phạm:</label>
+                <div class="flex items-center gap-2">
+                  <label class="cursor-pointer bg-red-50 hover:bg-red-100 text-red-700 text-xs px-3 py-1.5 rounded-lg border border-red-200 flex items-center transition">
+                    <i class="fa-solid fa-camera mr-1.5"></i> Tải / Chụp Ảnh Lỗi
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${item.id}, 'errorImageSrc')">
+                  </label>
+                  <span class="text-[11px] text-gray-500 italic">
+                    ${res.errorImageSrc ? 'Đã tải ảnh lỗi' : 'Chưa có ảnh'}
+                  </span>
+                </div>
+
+                <div class="mt-2 ${res.errorImageSrc ? 'block' : 'hidden'}">
+                  <div class="relative inline-block border border-gray-300 rounded overflow-hidden">
+                    <img src="${res.errorImageSrc || ''}" class="h-24 w-32 object-cover">
+                    <button onclick="removeImage(${item.id}, 'errorImageSrc')" title="Xóa ảnh" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-700">
+                      &times;
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CỘT 2: HƯỚNG DẪN KHẮC PHỤC (QA TỰ VIẾT & TẢI ẢNH MẪU CHUẨN) -->
+              <div class="bg-white p-3.5 rounded-lg border border-emerald-200">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-emerald-800 flex items-center">
+                    <i class="fa-solid fa-wrench mr-1.5"></i> 2. Hướng dẫn khắc phục (QA tùy chỉnh)
+                  </span>
+                </div>
+
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Nội dung hướng dẫn hành động khắc phục:</label>
+                <textarea 
+                  rows="2" 
+                  placeholder="QA tự nhập hướng dẫn khắc phục cụ thể cho nhà hàng..." 
+                  class="w-full text-xs p-2 border border-emerald-300 rounded-lg focus:ring-1 focus:ring-emerald-500 outline-none mb-3"
+                  oninput="updateCorrective(${item.id}, this.value)"
+                >${res.correctiveText}</textarea>
+
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Ảnh hướng dẫn / Ảnh mẫu đạt chuẩn:</label>
+                <div class="flex items-center gap-2">
+                  <label class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs px-3 py-1.5 rounded-lg border border-emerald-200 flex items-center transition">
+                    <i class="fa-solid fa-image mr-1.5"></i> Tải Ảnh Hướng Dẫn
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${item.id}, 'guideImageSrc')">
+                  </label>
+                  <span class="text-[11px] text-gray-500 italic">
+                    ${res.guideImageSrc ? 'Đã tải ảnh hướng dẫn' : 'Chưa có ảnh'}
+                  </span>
+                </div>
+
+                <div class="mt-2 ${res.guideImageSrc ? 'block' : 'hidden'}">
+                  <div class="relative inline-block border border-gray-300 rounded overflow-hidden">
+                    <img src="${res.guideImageSrc || ''}" class="h-24 w-32 object-cover">
+                    <button onclick="removeImage(${item.id}, 'guideImageSrc')" title="Xóa ảnh" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-700">
+                      &times;
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    function setStatus(id, status) {
+      auditResults[id].status = status;
+      renderChecklist();
+    }
+
+    function updateNotes(id, text) {
+      auditResults[id].notes = text;
+    }
+
+    function updateCorrective(id, text) {
+      auditResults[id].correctiveText = text;
+    }
+
+    function handleImageUpload(event, id, fieldName) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          auditResults[id][fieldName] = e.target.result;
+          renderChecklist();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeImage(id, fieldName) {
+      auditResults[id][fieldName] = null;
+      renderChecklist();
+    }
+
+    function updateStats() {
+      const errorTotal = Object.values(auditResults).filter(i => i.status === 'Lỗi').length;
+      document.getElementById('errorCount').innerText = errorTotal;
+    }
+
+    function resetForm() {
+      if (confirm("Bạn có chắc chắn muốn làm mới toàn bộ bảng đánh giá?")) {
+        checklistData.forEach(item => {
+          auditResults[item.id] = { 
+            status: "Đạt", 
+            notes: "", 
+            errorImageSrc: null, 
+            correctiveText: item.defaultCorrective, 
+            guideImageSrc: null 
+          };
+        });
+        renderChecklist();
+      }
+    }
+
+    // TỰ ĐỘNG LỌC VÀ XUẤT PDF: Ẩn các mục Đạt, chỉ in các mục Lỗi
+    function generatePDFReport() {
+      const errorItems = checklistData.filter(item => auditResults[item.id].status === 'Lỗi');
+
+      if (errorItems.length === 0) {
+        alert("Hiện tại tất cả các mục đều đang là 'Đạt'. Bạn cần đánh dấu ít nhất 1 mục 'Lỗi' để xuất biên bản khắc phục!");
+        return;
+      }
+
+      // Điền thông tin nhà hàng vào bản in
+      document.getElementById('printStoreName').innerText = document.getElementById('storeName').value;
+      document.getElementById('printStoreAddr').innerText = document.getElementById('storeAddr').value;
+      document.getElementById('printQaName').innerText = document.getElementById('qaName').value;
+      document.getElementById('printMgrName').innerText = document.getElementById('mgrName').value;
+      document.getElementById('printAuditDate').innerText = document.getElementById('auditDate').value;
+      document.getElementById('printAuditTime').innerText = document.getElementById('auditTime').value;
+      document.getElementById('printAuditDuration').innerText = document.getElementById('auditDuration').value;
+      document.getElementById('printAuditType').innerText = document.getElementById('auditType').value;
+      document.getElementById('printGeneratedDate').innerText = new Date().toLocaleString('vi-VN');
+      document.getElementById('printTotalErrors').innerText = errorItems.length;
+
+      // Render danh sách lỗi sang chế độ in
+      const printContainer = document.getElementById('printErrorsContainer');
+      printContainer.innerHTML = '';
+
+      errorItems.forEach((item, idx) => {
+        const errData = auditResults[item.id];
+        const errorCard = document.createElement('div');
+        errorCard.className = "page-break border border-gray-300 rounded-lg p-4 bg-white mb-4";
+
+        errorCard.innerHTML = `
+          <div class="flex justify-between items-center border-b pb-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-red-600 text-white font-bold text-xs px-2.5 py-1 rounded">LỖI #${idx + 1}</span>
+              <span class="text-xs font-semibold text-gray-500 uppercase">${item.category}</span>
+              <span class="text-xs font-bold text-red-700 font-mono">${item.code}</span>
+            </div>
+            <span class="text-xs text-red-600 font-bold italic"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Vi phạm tiêu chuẩn</span>
+          </div>
+
+          <p class="text-sm font-bold text-gray-800 mb-3">${item.standard}</p>
+
+          <div class="grid grid-cols-2 gap-4 text-xs">
+            <!-- CỘT TRÁI: HÌNH ẢNH & MÔ TẢ VI PHẠM -->
+            <div class="border border-red-200 rounded-lg p-3 bg-red-50/30 flex flex-col justify-between">
+              <div>
+                <p class="font-bold text-red-800 mb-2 flex items-center">
+                  <i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-600"></i> HÌNH ẢNH & GHI NHẬN VI PHẠM
+                </p>
+                <div class="h-44 w-full flex items-center justify-center bg-gray-100 rounded border border-gray-200 overflow-hidden mb-2">
+                  ${
+                    errData.errorImageSrc 
+                      ? `<img src="${errData.errorImageSrc}" class="h-full w-full object-contain">`
+                      : `<span class="text-gray-400 italic text-xs">Không có ảnh vi phạm</span>`
+                  }
+                </div>
+              </div>
+              <div class="bg-white p-2 rounded border border-red-200 text-gray-800 italic">
+                <span class="font-bold text-gray-700 not-italic block text-[11px] mb-0.5">Nhận xét của QA:</span>
+                ${errData.notes ? errData.notes : "Chưa tuân thủ tiêu chuẩn tại thời điểm kiểm tra."}
+              </div>
+            </div>
+
+            <!-- CỘT PHẢI: ẢNH MẪU CHUẨN & HƯỚNG DẪN KHẮC PHỤC -->
+            <div class="border border-emerald-200 rounded-lg p-3 bg-emerald-50/30 flex flex-col justify-between">
+              <div>
+                <p class="font-bold text-emerald-800 mb-2 flex items-center">
+                  <i class="fa-solid fa-check-double mr-1.5 text-emerald-600"></i> ẢNH HƯỚNG DẪN & HÀNH ĐỘNG KHẮC PHỤC
+                </p>
+                <div class="h-44 w-full flex items-center justify-center bg-gray-100 rounded border border-gray-200 overflow-hidden mb-2">
+                  ${
+                    errData.guideImageSrc 
+                      ? `<img src="${errData.guideImageSrc}" class="h-full w-full object-contain">`
+                      : `<span class="text-gray-400 italic text-xs">Không có ảnh hướng dẫn đính kèm</span>`
+                  }
+                </div>
+              </div>
+              <div class="bg-white p-2 rounded border border-emerald-200 text-gray-800">
+                <span class="font-bold text-emerald-700 block text-[11px] mb-0.5">Hướng dẫn khắc phục của QA:</span>
+                ${errData.correctiveText ? errData.correctiveText : item.defaultCorrective}
+              </div>
+            </div>
+          </div>
+        `;
+
+        printContainer.appendChild(errorCard);
+      });
+
+      // Kích hoạt hộp thoại In / Lưu PDF của trình duyệt
+      window.print();
+    }
+
+    // Khởi tạo ban đầu
+    renderChecklist();
+  </script>
+</body>
+</html>
