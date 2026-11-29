@@ -7,30 +7,42 @@
   <!-- Tailwind CSS & FontAwesome Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <!-- Thư viện chuyển đổi HTML sang PDF -->
+  <!-- Thư viện tạo PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
+    /* Định dạng chuẩn khi in hoặc lưu PDF bằng trình duyệt */
     @media print {
-      body {
+      body * {
+        visibility: hidden !important;
+      }
+      #printReportSection, #printReportSection * {
+        visibility: visible !important;
+      }
+      #printReportSection {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        display: block !important;
         background: white !important;
         color: black !important;
+        padding: 10px !important;
       }
-      .no-print {
+      .no-print, #loadingOverlay, #mobileSuccessModal {
         display: none !important;
       }
-      .print-only {
-        display: block !important;
-      }
       .page-break {
-        page-break-inside: avoid;
-        break-inside: avoid;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
+
     .print-only {
       display: none;
     }
-    /* Khung chuẩn hóa khổ giấy A4 khi tạo PDF */
+
+    /* Khung chuẩn hóa khổ giấy A4 khi html2pdf kết xuất */
     #printReportSection.rendering-pdf {
       display: block !important;
       position: absolute !important;
@@ -41,7 +53,7 @@
       background: white !important;
       z-index: 99999 !important;
       margin: 0 !important;
-      padding: 24px !important;
+      padding: 20px !important;
       box-sizing: border-box !important;
     }
   </style>
@@ -51,42 +63,42 @@
   <!-- Màn hình chờ khi đang kết xuất PDF -->
   <div id="loadingOverlay" class="fixed inset-0 bg-black/80 z-[9999] flex flex-col items-center justify-center text-white hidden px-4 text-center">
     <div class="animate-spin rounded-full h-14 w-14 border-4 border-white border-t-transparent mb-4"></div>
-    <p class="text-base font-bold">Đang tạo file PDF báo cáo...</p>
-    <p class="text-xs text-gray-300 mt-1.5 max-w-xs">Hệ thống đang tổng hợp các mục lỗi và tối ưu ảnh, vui lòng đợi vài giây.</p>
+    <p class="text-base font-bold">Đang tổng hợp lỗi & Tạo file PDF...</p>
+    <p class="text-xs text-gray-300 mt-1.5 max-w-xs">Hệ thống đang nén ảnh và lập báo cáo, chỉ mất khoảng 2-3 giây.</p>
   </div>
 
-  <!-- POPUP ĐIỀU KHIỂN TẢI & CHIA SẺ PDF TRÊN ĐIỆN THOẠI (FIX TRIỆT ĐỂ LỖI KHÔNG GỬI ĐƯỢC ZALO) -->
-  <div id="mobileSuccessModal" class="fixed inset-0 bg-black/70 z-[9998] flex items-center justify-center hidden px-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl border border-gray-100">
-      <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+  <!-- POPUP ĐIỀU KHIỂN CHIA SẺ ZALO & LƯU TỆP TRÊN ĐIỆN THOẠI -->
+  <div id="mobileSuccessModal" class="fixed inset-0 bg-black/75 z-[9998] flex items-center justify-center hidden px-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl border border-gray-100 animate-fade-in">
+      <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
         <i class="fa-solid fa-file-circle-check"></i>
       </div>
-      <h3 class="text-base font-bold text-gray-800">Đã Tạo Thành Công File PDF!</h3>
-      <p class="text-xs text-gray-600 mt-1 mb-4">Chọn phương thức thuận tiện bên dưới để gửi Zalo hoặc lưu file:</p>
+      <h3 class="text-base font-bold text-gray-800">Đã Tạo Xong Báo Cáo PDF!</h3>
+      <p class="text-xs text-gray-600 mt-1 mb-4">Chọn hình thức bên dưới để gửi Zalo hoặc lưu vào máy:</p>
 
       <div class="space-y-2.5 text-left">
-        <!-- Nút 1: Mở trực tiếp file PDF để gửi Zalo / Lưu Tệp (Cực kỳ hiệu quả cho iPhone/Android) -->
-        <button id="btnOpenDirect" onclick="openDirectPdf()" class="w-full bg-[#C41230] hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center shadow">
-          <i class="fa-solid fa-arrow-up-right-from-square mr-2 text-sm"></i> 1. Mở Xem File PDF (Để gửi Zalo / Lưu Tệp)
+        <!-- Nút 1: GỬI TRỰC TIẾP QUA ZALO / LƯU VÀO TỆP (BẬT NATIVE SHARE CỦA ĐIỆN THOẠI) -->
+        <button id="btnNativeShare" onclick="sharePdfToMobile()" class="w-full bg-[#C41230] hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center shadow-md active:scale-95 transition">
+          <i class="fa-solid fa-share-nodes mr-2 text-sm"></i> 1. Gửi Qua Zalo / Lưu Vào Tệp (Khuyên dùng)
         </button>
 
-        <!-- Nút 2: Tải trực tiếp về máy -->
-        <button id="btnDownloadStandard" onclick="triggerDirectDownload()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center shadow">
-          <i class="fa-solid fa-download mr-1.5"></i> 2. Tải Trực Tiếp Về Bộ Nhớ Máy
+        <!-- Nút 2: TẢI FILE VỀ BỘ NHỚ MÁY -->
+        <button id="btnDirectDownload" onclick="downloadPdfFile()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center shadow active:scale-95 transition">
+          <i class="fa-solid fa-download mr-2"></i> 2. Tải File Về Máy (.pdf)
         </button>
 
-        <!-- Nút 3: Mở lệnh in hệ thống để lưu PDF qua Safari / Chrome -->
-        <button onclick="openPrintFallback()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-xl text-xs flex items-center justify-center">
-          <i class="fa-solid fa-print mr-1.5 text-gray-600"></i> 3. Lưu PDF Qua Menu In Của Điện Thoại
+        <!-- Nút 3: MỞ LỆNH IN HỆ THỐNG ĐỂ LƯU PDF GỐC -->
+        <button onclick="openSystemPrint()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-xl text-xs flex items-center justify-center active:scale-95 transition">
+          <i class="fa-solid fa-print mr-2 text-gray-600"></i> 3. Lưu PDF Qua Menu In Của Trình Duyệt
         </button>
 
         <button onclick="closeSuccessModal()" class="w-full text-center text-gray-400 hover:text-gray-600 font-medium py-1.5 text-xs block">
           Đóng cửa sổ
         </button>
       </div>
-      
+
       <div class="mt-3 p-2 bg-amber-50 rounded-lg border border-amber-200 text-[10px] text-amber-800 text-left">
-        <strong>* Mẹo gửi Zalo trên iPhone:</strong> Nhấn nút <strong>"1. Mở Xem File PDF"</strong>, sau đó nhấn biểu tượng <strong>Chia sẻ (hình vuông mũi tên lên)</strong> ở cạnh dưới màn hình Safari &rarr; chọn Zalo.
+        <strong>* Lưu ý:</strong> Sau khi bấm nút số 1, danh sách ứng dụng của điện thoại sẽ hiện ra, bạn chỉ cần chạm vào biểu tượng <strong>Zalo</strong> để gửi ngay hoặc chọn <strong>"Lưu vào Tệp"</strong>.
       </div>
     </div>
   </div>
@@ -115,7 +127,7 @@
   <!-- Main Container -->
   <main class="max-w-6xl mx-auto p-3.5 md:p-6">
 
-    <!-- Store Information Card: ĐỂ TRỐNG ĐỂ TỰ ĐIỀN -->
+    <!-- Store Information Card: ĐỂ TRỐNG TOÀN BỘ ĐỂ TỰ ĐIỀN -->
     <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-5 mb-5 no-print">
       <div class="flex justify-between items-center mb-3">
         <h2 class="text-sm md:text-base font-bold text-[#C41230] uppercase flex items-center">
@@ -196,10 +208,10 @@
       <div class="mt-8 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-200 text-center space-y-3 pb-6">
         <h3 class="text-sm font-bold text-gray-700 uppercase">Hoàn tất kiểm tra & Xuất Biên Bản Lỗi</h3>
         <div class="flex flex-col sm:flex-row justify-center gap-3">
-          <button onclick="generateAndExportPdf()" class="bg-[#C41230] hover:bg-red-700 text-white font-bold text-sm md:text-base px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center">
-            <i class="fa-solid fa-file-arrow-down mr-2 text-lg"></i> Xuất & Tải Báo Cáo PDF (Điện Thoại & PC)
+          <button onclick="generateAndExportPdf()" class="bg-[#C41230] hover:bg-red-700 text-white font-bold text-sm md:text-base px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center active:scale-95">
+            <i class="fa-solid fa-file-arrow-down mr-2 text-lg"></i> Xuất Báo Cáo PDF (Gửi Zalo / Lưu Máy)
           </button>
-          <button onclick="openPrintDialog()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm px-5 py-3 rounded-xl border border-gray-300 transition flex items-center justify-center">
+          <button onclick="openSystemPrint()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm px-5 py-3 rounded-xl border border-gray-300 transition flex items-center justify-center active:scale-95">
             <i class="fa-solid fa-print mr-2 text-gray-600"></i> Mở Lệnh In Trực Tiếp
           </button>
         </div>
@@ -207,7 +219,7 @@
       </div>
     </section>
 
-    <!-- KHU VỰC BÁO CÁO PDF ĐƯỢC CHUẨN HÓA KHÔNG DÙNG ICON NGOẠI VI -->
+    <!-- KHU VỰC BÁO CÁO PDF -->
     <section id="printReportSection" class="print-only bg-white text-gray-900">
       <div class="border-b-2 border-[#C41230] pb-3 mb-4">
         <div class="flex justify-between items-start">
@@ -338,8 +350,8 @@
 
     const auditResults = {};
     let currentPdfBlob = null;
-    let currentPdfDataUri = null;
-    let currentPdfUrl = null;
+    let currentPdfFile = null;
+    let currentPdfBase64 = null;
     let currentFilename = "BaoCao_Loi_KFC_ROCC.pdf";
 
     // Ngày đánh giá mặc định là hôm nay
@@ -495,7 +507,7 @@
       auditResults[id].correctiveText = text;
     }
 
-    // Nén ảnh thông minh để tối ưu bộ nhớ
+    // Nén ảnh thông minh để tối ưu bộ nhớ điện thoại
     function handleImageUpload(event, id, fieldName) {
       const file = event.target.files[0];
       if (!file) return;
@@ -505,7 +517,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxDim = 800;
+          const maxDim = 600; // Giới hạn kích thước để siêu nhẹ trên mobile
           let width = img.width;
           let height = img.height;
 
@@ -522,7 +534,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          auditResults[id][fieldName] = canvas.toDataURL('image/jpeg', 0.7);
+          auditResults[id][fieldName] = canvas.toDataURL('image/jpeg', 0.65);
           renderChecklist();
         };
         img.src = e.target.result;
@@ -589,7 +601,7 @@
       const printContainer = document.getElementById('printErrorsContainer');
       printContainer.innerHTML = '';
 
-      // Render các mục lỗi (không dùng icon ngoại vi để tăng tốc html2canvas)
+      // Render các mục lỗi
       errorItems.forEach((item, idx) => {
         const errData = auditResults[item.id];
         const errorCard = document.createElement('div');
@@ -656,7 +668,7 @@
       return true;
     }
 
-    // TIẾN TRÌNH TẠO PDF ĐA NỀN TẢNG (DI ĐỘNG & MÁY TÍNH)
+    // TIẾN TRÌNH TẠO FILE PDF
     function generateAndExportPdf() {
       if (!preparePrintSection()) return;
 
@@ -685,72 +697,85 @@
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      // Xuất sang cả Blob và DataUri
-      const worker = html2pdf().set(opt).from(printEl);
-
-      worker.outputPdf('datauristring').then(function(pdfDataUri) {
-        currentPdfDataUri = pdfDataUri;
-        
-        return worker.output('blob');
-      }).then(function(blob) {
+      // Tạo Blob chuẩn và Base64
+      html2pdf().set(opt).from(printEl).output('blob').then(function(blob) {
         printEl.classList.remove('rendering-pdf');
         overlay.classList.add('hidden');
 
         currentPdfBlob = blob;
-        if (currentPdfUrl) {
-          URL.revokeObjectURL(currentPdfUrl);
-        }
-        currentPdfUrl = URL.createObjectURL(blob);
+        // Tạo đối tượng File chuẩn cho Web Share API
+        currentPdfFile = new File([blob], currentFilename, { type: 'application/pdf' });
 
-        // Hiển thị modal để người dùng bấm nút kích hoạt cử chỉ tươi
+        // Chuyển sang Base64 để hỗ trợ tải trực tiếp không bị Safari chặn
+        const reader = new FileReader();
+        reader.onloadend = function() {
+          currentPdfBase64 = reader.result;
+        };
+        reader.readAsDataURL(blob);
+
+        // Hiển thị modal chọn phương thức chia sẻ
         document.getElementById('mobileSuccessModal').classList.remove('hidden');
       }).catch(err => {
         console.error("Lỗi xuất PDF:", err);
         printEl.classList.remove('rendering-pdf');
         overlay.classList.add('hidden');
-        alert("Thiết bị đang chặn xuất file tự động. Hệ thống sẽ mở hộp thoại in để bạn lưu PDF!");
-        openPrintFallback();
+        alert("Trình duyệt không hỗ trợ xuất tự động. Đang mở hộp thoại in của điện thoại!");
+        openSystemPrint();
       });
     }
 
-    // 1. MỞ TRỰC TIẾP FILE PDF ĐỂ GỬI QUA ZALO HOẶC LƯU VÀO TỆP (GIẢI PHÁP TRIỆT ĐỂ NHẤT)
-    function openDirectPdf() {
-      if (currentPdfBlob) {
-        // Tạo URL blob và mở ra tab xem trực tiếp
-        const fileUrl = URL.createObjectURL(currentPdfBlob);
-        const newTab = window.open(fileUrl, '_blank');
-        if (!newTab || newTab.closed || typeof newTab.closed == 'undefined') {
-          // Nếu bị chặn popup, mở trên chính trang hiện tại
-          window.location.href = fileUrl;
+    // 1. GỬI FILE QUA ZALO / LƯU VÀO TỆP BẰNG WEB SHARE API (FIX TRIỆT ĐỂ LỖI ZALO)
+    async function sharePdfToMobile() {
+      if (!currentPdfFile) {
+        alert("Chưa có tệp PDF sẵn sàng. Vui lòng thử lại!");
+        return;
+      }
+
+      // Kiểm tra tính năng Web Share có hỗ trợ gửi file hay không
+      if (navigator.canShare && navigator.canShare({ files: [currentPdfFile] })) {
+        try {
+          // QUAN TRỌNG: Chỉ truyền files, KHÔNG truyền text hay url để Zalo không lược bỏ tệp PDF
+          await navigator.share({
+            files: [currentPdfFile]
+          });
+          closeSuccessModal();
+          return;
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            console.warn("Share API error:", err);
+          }
         }
-      } else if (currentPdfDataUri) {
-        window.location.href = currentPdfDataUri;
       }
-      closeSuccessModal();
+
+      // Dự phòng nếu trình duyệt không hỗ trợ Web Share File: Tải về máy
+      downloadPdfFile();
     }
 
-    // 2. TẢI FILE VỀ MÁY (CHO ANDROID VÀ MÁY TÍNH)
-    function triggerDirectDownload() {
-      if (currentPdfBlob) {
+    // 2. TẢI FILE PDF TRỰC TIẾP VỀ BỘ NHỚ MÁY
+    function downloadPdfFile() {
+      if (currentPdfBase64) {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(currentPdfBlob);
+        a.href = currentPdfBase64;
+        a.download = currentFilename;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else if (currentPdfBlob) {
+        const url = URL.createObjectURL(currentPdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
         a.download = currentFilename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-      } else if (currentPdfDataUri) {
-        const a = document.createElement('a');
-        a.href = currentPdfDataUri;
-        a.download = currentFilename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
       }
       closeSuccessModal();
     }
 
-    // 3. LƯU QUA MENU IN CỦA ĐIỆN THOẠI
-    function openPrintFallback() {
+    // 3. MỞ MENU IN GỐC CỦA ĐIỆN THOẠI ĐỂ LƯU PDF
+    function openSystemPrint() {
       closeSuccessModal();
       const printEl = document.getElementById('printReportSection');
       printEl.classList.remove('rendering-pdf');
@@ -759,11 +784,6 @@
 
     function closeSuccessModal() {
       document.getElementById('mobileSuccessModal').classList.add('hidden');
-    }
-
-    function openPrintDialog() {
-      if (!preparePrintSection()) return;
-      window.print();
     }
 
     renderChecklist();
