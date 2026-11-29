@@ -51,7 +51,7 @@
   <div id="loadingOverlay" class="fixed inset-0 bg-black/80 z-[99999] flex flex-col items-center justify-center text-white hidden px-4 text-center">
     <div class="animate-spin rounded-full h-14 w-14 border-4 border-white border-t-transparent mb-4"></div>
     <p class="text-base font-bold">Đang tổng hợp dữ liệu & Đóng gói PDF...</p>
-    <p class="text-xs text-gray-300 mt-1 max-w-xs">Hệ thống đang chuyển đổi bảng biểu và hình ảnh, vui lòng đợi trong giây lát.</p>
+    <p class="text-xs text-gray-300 mt-1 max-w-xs">Hệ thống đang xử lý hình ảnh và văn bản, vui lòng đợi trong giây lát.</p>
   </div>
 
   <!-- Header Banner -->
@@ -168,6 +168,7 @@
 
   </main>
 
+
   <!-- ======================================================== -->
   <!-- PHẦN 2: CHẾ ĐỘ XEM TRƯỚC BÁO CÁO (CHỐNG TRẮNG TRANG 100%) -->
   <!-- ======================================================== -->
@@ -192,76 +193,52 @@
       </div>
     </div>
 
-    <!-- KHUNG NỘI DUNG BÁO CÁO ĐƯỢC RENDER BẰNG THẺ TABLE CHUẨN (KHÔNG BỊ TRẮNG TRANG) -->
-    <div id="reportPrintContent" style="width: 100%; max-width: 800px; margin: 0 auto; background-color: #ffffff; color: #111827; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; box-sizing: border-box; border: 1px solid #e5e7eb; border-radius: 12px;">
-
+    <!-- KHUNG NỘI DUNG BÁO CÁO ĐƯỢC RENDER TRỰC TIẾP (KHÔNG BỊ ẨN) -->
+    <div id="reportPrintContent" class="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-gray-200 text-gray-900">
+      
       <!-- Tiêu đề báo cáo -->
-      <table style="width: 100%; border-collapse: collapse; border-bottom: 2px solid #C41230; padding-bottom: 12px; margin-bottom: 14px;">
-        <tr>
-          <td style="vertical-align: top; text-align: left;">
-            <h1 style="font-size: 18px; font-weight: bold; color: #C41230; text-transform: uppercase; margin: 0;">BIÊN BẢN KHẮC PHỤC LỖI ROCC & ATTP</h1>
-            <p style="font-size: 11px; font-weight: bold; color: #4b5563; margin: 3px 0 0 0;">HỆ THỐNG NHÀ HÀNG KFC VIỆT NAM</p>
-          </td>
-          <td style="vertical-align: top; text-align: right; font-size: 11px; color: #4b5563;">
+      <div style="border-bottom: 2px solid #C41230; padding-bottom: 12px; margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 style="font-size: 20px; font-weight: bold; color: #C41230; text-transform: uppercase; margin: 0;">BIÊN BẢN KHẮC PHỤC LỖI ROCC & ATTP</h1>
+            <p style="font-size: 12px; font-weight: bold; color: #4b5563; margin-top: 2px;">HỆ THỐNG NHÀ HÀNG KFC VIỆT NAM</p>
+          </div>
+          <div style="text-align: right; font-size: 11px; color: #4b5563;">
             <p style="margin: 0;">Thời gian xuất: <span id="printGeneratedDate" style="font-weight: 600;"></span></p>
-            <p style="color: #dc2626; font-weight: bold; font-size: 12px; margin: 3px 0 0 0;">TỔNG LỖI CẦN XỬ LÝ: <span id="printTotalErrors">0</span></p>
-          </td>
-        </tr>
-      </table>
+            <p style="color: #dc2626; font-weight: bold; font-size: 13px; margin: 2px 0 0 0;">TỔNG LỖI CẦN XỬ LÝ: <span id="printTotalErrors">0</span></p>
+          </div>
+        </div>
 
-      <!-- Bảng thông tin nhà hàng (Dùng Table chuẩn thay vì Grid) -->
-      <table style="width: 100%; border-collapse: collapse; font-size: 11px; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 16px;">
-        <tr>
-          <td style="width: 50%; padding: 6px 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong style="color: #374151;">Tên nhà hàng:</strong> <span id="printStoreName"></span>
-          </td>
-          <td style="width: 50%; padding: 6px 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong style="color: #374151;">Đánh giá viên (QA):</strong> <span id="printQaName"></span>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 6px 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong style="color: #374151;">Địa chỉ / Mã CH:</strong> <span id="printStoreAddr"></span>
-          </td>
-          <td style="padding: 6px 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong style="color: #374151;">Quản lý ca / RGM:</strong> <span id="printMgrName"></span>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 6px 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong style="color: #374151;">Ngày đánh giá:</strong> <span id="printAuditDate"></span> <span id="printAuditTime"></span>
-          </td>
-          <td style="padding: 6px 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong style="color: #374151;">Thời lượng đánh giá:</strong> <span id="printAuditDuration"></span>
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2" style="padding: 6px 10px;">
-            <strong style="color: #374151;">Loại hình đánh giá:</strong> <span id="printAuditType"></span>
-          </td>
-        </tr>
-      </table>
+        <!-- Thông tin nhà hàng -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 12px; background-color: #f9fafb; padding: 10px; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <p style="margin: 0;"><strong style="color: #374151;">Tên nhà hàng:</strong> <span id="printStoreName"></span></p>
+          <p style="margin: 0;"><strong style="color: #374151;">Đánh giá viên (QA):</strong> <span id="printQaName"></span></p>
+          <p style="margin: 0;"><strong style="color: #374151;">Địa chỉ / Mã CH:</strong> <span id="printStoreAddr"></span></p>
+          <p style="margin: 0;"><strong style="color: #374151;">Quản lý ca / RGM:</strong> <span id="printMgrName"></span></p>
+          <p style="margin: 0;"><strong style="color: #374151;">Ngày đánh giá:</strong> <span id="printAuditDate"></span> <span id="printAuditTime"></span></p>
+          <p style="margin: 0;"><strong style="color: #374151;">Thời lượng đánh giá:</strong> <span id="printAuditDuration"></span></p>
+          <p style="margin: 0; grid-column: span 2;"><strong style="color: #374151;">Loại hình đánh giá:</strong> <span id="printAuditType"></span></p>
+        </div>
+      </div>
 
       <!-- Danh sách chỉ các mục LỖI -->
       <div id="printErrorsContainer">
         <!-- Rendered items with error only -->
       </div>
 
-      <!-- Ký biên bản (Dùng Table chuẩn) -->
-      <table style="width: 100%; border-collapse: collapse; margin-top: 24px; padding-top: 16px; border-top: 1px solid #d1d5db; text-align: center; font-size: 11px; page-break-inside: avoid;">
-        <tr>
-          <td style="width: 50%; vertical-align: top;">
-            <p style="font-weight: bold; text-transform: uppercase; color: #374151; margin: 0;">ĐẠI DIỆN NHÀ HÀNG / QUẢN LÝ CA</p>
-            <p style="font-style: italic; color: #6b7280; font-size: 10px; margin: 2px 0 0 0;">(Ký và ghi rõ họ tên)</p>
-            <div style="height: 55px;"></div>
-          </td>
-          <td style="width: 50%; vertical-align: top;">
-            <p style="font-weight: bold; text-transform: uppercase; color: #374151; margin: 0;">ĐÁNH GIÁ VIÊN QA</p>
-            <p style="font-style: italic; color: #6b7280; font-size: 10px; margin: 2px 0 0 0;">(Ký và ghi rõ họ tên)</p>
-            <div style="height: 55px;"></div>
-          </td>
-        </tr>
-      </table>
+      <!-- Ký biên bản -->
+      <div style="page-break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; text-align: center; font-size: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #d1d5db;">
+        <div>
+          <p style="font-weight: bold; text-transform: uppercase; color: #374151; margin: 0;">ĐẠI DIỆN NHÀ HÀNG / QUẢN LÝ CA</p>
+          <p style="font-style: italic; color: #6b7280; font-size: 11px; margin-top: 2px;">(Ký và ghi rõ họ tên)</p>
+          <div style="height: 60px;"></div>
+        </div>
+        <div>
+          <p style="font-weight: bold; text-transform: uppercase; color: #374151; margin: 0;">ĐÁNH GIÁ VIÊN QA</p>
+          <p style="font-style: italic; color: #6b7280; font-size: 11px; margin-top: 2px;">(Ký và ghi rõ họ tên)</p>
+          <div style="height: 60px;"></div>
+        </div>
+      </div>
 
     </div>
   </section>
@@ -596,7 +573,7 @@
       document.getElementById('printGeneratedDate').innerText = new Date().toLocaleString('vi-VN');
       document.getElementById('printTotalErrors').innerText = errorItems.length;
 
-      // Render danh sách lỗi bằng thẻ TABLE chuẩn
+      // Render danh sách lỗi trực quan
       const printContainer = document.getElementById('printErrorsContainer');
       printContainer.innerHTML = '';
 
@@ -606,57 +583,54 @@
         errorCard.className = "error-card-print";
 
         errorCard.innerHTML = `
-          <table style="width: 100%; border-collapse: collapse; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 8px;">
-            <tr>
-              <td style="text-align: left;">
-                <span style="background-color: #C41230; color: #ffffff; font-weight: bold; font-size: 11px; padding: 2px 8px; border-radius: 4px;">LỖI #${idx + 1}</span>
-                <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; margin-left: 6px;">${item.category}</span>
-                <span style="font-size: 11px; font-weight: bold; color: #b91c1c; font-family: monospace; margin-left: 6px;">${item.code}</span>
-              </td>
-              <td style="text-align: right; font-size: 11px; color: #dc2626; font-weight: bold; font-style: italic;">
-                [!] Cần khắc phục
-              </td>
-            </tr>
-          </table>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="background-color: #C41230; color: #ffffff; font-weight: bold; font-size: 11px; padding: 2px 8px; border-radius: 4px;">LỖI #${idx + 1}</span>
+              <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase;">${item.category}</span>
+              <span style="font-size: 11px; font-weight: bold; color: #b91c1c; font-family: monospace;">${item.code}</span>
+            </div>
+            <span style="font-size: 11px; color: #dc2626; font-weight: bold; font-style: italic;">[!] Cần khắc phục</span>
+          </div>
 
-          <p style="font-size: 12px; font-weight: bold; color: #1f2937; margin: 0 0 8px 0; line-height: 1.35;">${item.standard}</p>
+          <p style="font-size: 13px; font-weight: bold; color: #1f2937; margin: 0 0 8px 0; line-height: 1.35;">${item.standard}</p>
 
-          <!-- BẢNG ĐỐI CHIẾU 2 CỘT (TABLE CHUẨN THAY CHO GRID) -->
-          <table style="width: 100%; border-collapse: separate; border-spacing: 8px 0; font-size: 11px;">
-            <tr>
-              <!-- CỘT TRÁI: ẢNH LỖI & MÔ TẢ -->
-              <td style="width: 50%; vertical-align: top; border: 1px solid #fecaca; border-radius: 6px; padding: 8px; background-color: #fef2f2;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11px;">
+            <!-- CỘT TRÁI: ẢNH LỖI & MÔ TẢ -->
+            <div style="border: 1px solid #fecaca; border-radius: 6px; padding: 8px; background-color: #fef2f2; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
                 <p style="font-weight: bold; color: #991b1b; margin: 0 0 6px 0;">[!] HÌNH ẢNH & GHI NHẬN VI PHẠM</p>
-                <div style="height: 130px; width: 100%; display: flex; align-items: center; justify-content: center; background-color: #f3f4f6; border-radius: 4px; border: 1px solid #e5e7eb; overflow: hidden; margin-bottom: 6px;">
+                <div style="height: 140px; width: 100%; display: flex; align-items: center; justify-content: center; background-color: #f3f4f6; border-radius: 4px; border: 1px solid #e5e7eb; overflow: hidden; margin-bottom: 6px;">
                   ${
                     errData.errorImageSrc 
                       ? `<img src="${errData.errorImageSrc}" style="max-height: 100%; max-width: 100%; object-fit: contain;">`
                       : `<span style="color: #9ca3af; font-style: italic;">Không có ảnh chụp</span>`
                   }
                 </div>
-                <div style="background-color: #ffffff; padding: 6px; border-radius: 4px; border: 1px solid #fee2e2; color: #1f2937;">
-                  <strong style="color: #4b5563; display: block; margin-bottom: 2px;">Nhận xét của QA:</strong>
-                  ${errData.notes ? errData.notes : "Chưa tuân thủ tiêu chuẩn tại thời điểm kiểm tra."}
-                </div>
-              </td>
+              </div>
+              <div style="background-color: #ffffff; padding: 6px; border-radius: 4px; border: 1px solid #fee2e2; color: #1f2937;">
+                <strong style="color: #4b5563; display: block; margin-bottom: 2px;">Nhận xét của QA:</strong>
+                ${errData.notes ? errData.notes : "Chưa tuân thủ tiêu chuẩn tại thời điểm kiểm tra."}
+              </div>
+            </div>
 
-              <!-- CỘT PHẢI: ẢNH MẪU & HƯỚNG DẪN KHẮC PHỤC -->
-              <td style="width: 50%; vertical-align: top; border: 1px solid #a7f3d0; border-radius: 6px; padding: 8px; background-color: #ecfdf5;">
+            <!-- CỘT PHẢI: ẢNH MẪU & HƯỚNG DẪN KHẮC PHỤC -->
+            <div style="border: 1px solid #a7f3d0; border-radius: 6px; padding: 8px; background-color: #ecfdf5; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
                 <p style="font-weight: bold; color: #065f46; margin: 0 0 6px 0;">[✓] ẢNH MẪU & HÀNH ĐỘNG KHẮC PHỤC</p>
-                <div style="height: 130px; width: 100%; display: flex; align-items: center; justify-content: center; background-color: #f3f4f6; border-radius: 4px; border: 1px solid #e5e7eb; overflow: hidden; margin-bottom: 6px;">
+                <div style="height: 140px; width: 100%; display: flex; align-items: center; justify-content: center; background-color: #f3f4f6; border-radius: 4px; border: 1px solid #e5e7eb; overflow: hidden; margin-bottom: 6px;">
                   ${
                     errData.guideImageSrc 
                       ? `<img src="${errData.guideImageSrc}" style="max-height: 100%; max-width: 100%; object-fit: contain;">`
                       : `<span style="color: #9ca3af; font-style: italic;">Không có ảnh mẫu</span>`
                   }
                 </div>
-                <div style="background-color: #ffffff; padding: 6px; border-radius: 4px; border: 1px solid #d1fae5; color: #1f2937;">
-                  <strong style="color: #047857; display: block; margin-bottom: 2px;">Hướng dẫn khắc phục:</strong>
-                  ${errData.correctiveText ? errData.correctiveText : item.defaultCorrective}
-                </div>
-              </td>
-            </tr>
-          </table>
+              </div>
+              <div style="background-color: #ffffff; padding: 6px; border-radius: 4px; border: 1px solid #d1fae5; color: #1f2937;">
+                <strong style="color: #047857; display: block; margin-bottom: 2px;">Hướng dẫn khắc phục:</strong>
+                ${errData.correctiveText ? errData.correctiveText : item.defaultCorrective}
+              </div>
+            </div>
+          </div>
         `;
 
         printContainer.appendChild(errorCard);
@@ -680,10 +654,6 @@
       const overlay = document.getElementById('loadingOverlay');
       overlay.classList.remove('hidden');
 
-      // Cuộn lên đỉnh trang để loại bỏ hoàn toàn lỗi trôi toạ độ
-      window.scrollTo(0, 0);
-      await new Promise(r => setTimeout(r, 250));
-
       const rawStore = document.getElementById('storeName').value.trim() || 'NhaHang';
       const cleanStore = rawStore.replace(/[^a-zA-Z0-9à-ỹÀ-Ỹ]/g, '_');
       currentFilename = `KFC_BaoCao_Loi_ROCC_${cleanStore}.pdf`;
@@ -693,18 +663,13 @@
       const opt = {
         margin: [8, 6, 8, 6],
         filename: currentFilename,
-        image: { type: 'jpeg', quality: 0.9 },
+        image: { type: 'jpeg', quality: 0.85 },
         html2canvas: { 
-          scale: 2,
+          scale: 1.5,
           useCORS: true, 
-          logging: false,
-          backgroundColor: '#ffffff',
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: 800 // Cố định khổ rộng 800px chuẩn A4 máy tính, chống co méo trên điện thoại
+          logging: false
         },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
       try {
