@@ -2,12 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>KFC QA ROCC Checklist & Action Plan</title>
   <!-- Tailwind CSS & FontAwesome Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <!-- Thư viện chuyển đổi HTML sang PDF trực tiếp trên điện thoại -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- Thư viện chuyển đổi HTML sang PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
@@ -26,40 +26,71 @@
         page-break-inside: avoid;
         break-inside: avoid;
       }
-      .shadow-md, .shadow-lg, .shadow-sm {
-        box-shadow: none !important;
-      }
     }
     .print-only {
       display: none;
+    }
+    /* Khung chuẩn hóa A4 khi render PDF */
+    #printReportSection.rendering-pdf {
+      display: block !important;
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 794px !important;
+      max-width: 794px !important;
+      background: white !important;
+      z-index: 99999 !important;
+      margin: 0 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
     }
   </style>
 </head>
 <body class="bg-gray-100 font-sans text-gray-800 min-h-screen">
 
-  <!-- Loading Overlay khi đang xuất PDF -->
-  <div id="loadingOverlay" class="fixed inset-0 bg-black/60 z-[999] flex flex-col items-center justify-center text-white hidden">
+  <!-- Loading Overlay khi đang tạo PDF -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/75 z-[9999] flex flex-col items-center justify-center text-white hidden px-4 text-center">
     <div class="animate-spin rounded-full h-14 w-14 border-4 border-white border-t-transparent mb-4"></div>
-    <p class="text-base font-bold">Đang tổng hợp lỗi và tạo file PDF...</p>
-    <p class="text-xs text-gray-200 mt-1">Vui lòng đợi vài giây (tùy thuộc số lượng ảnh đã chụp)</p>
+    <p class="text-base font-bold">Đang tổng hợp dữ liệu và tạo file PDF...</p>
+    <p class="text-xs text-gray-300 mt-1.5 max-w-xs">Hệ thống đang tối ưu hình ảnh và bố cục cho điện thoại, vui lòng đợi trong giây lát.</p>
+  </div>
+
+  <!-- Popup Thông Báo Tải File Trực Tiếp Trên Điện Thoại -->
+  <div id="downloadModal" class="fixed inset-0 bg-black/60 z-[9998] flex items-center justify-center hidden px-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl">
+      <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-file-circle-check"></i>
+      </div>
+      <h3 class="text-base font-bold text-gray-800">Đã Tạo Xong Biên Bản PDF!</h3>
+      <p class="text-xs text-gray-600 mt-1 mb-4">Nhấn nút bên dưới để mở và lưu file báo cáo về máy điện thoại của bạn.</p>
+      
+      <div class="space-y-2">
+        <button id="modalOpenBtn" class="w-full bg-[#C41230] hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center shadow">
+          <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> Mở & Lưu File Báo Cáo PDF
+        </button>
+        <button onclick="closeDownloadModal()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-xl text-xs">
+          Đóng cửa sổ
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Header Banner -->
-  <header class="bg-[#C41230] text-white py-3.5 px-4 md:px-6 shadow-md no-print sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
-      <div class="flex items-center space-x-3 w-full md:w-auto">
-        <i class="fa-solid fa-clipboard-check text-2xl md:text-3xl"></i>
+  <header class="bg-[#C41230] text-white py-3 px-4 shadow-md no-print sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-2.5">
+        <i class="fa-solid fa-clipboard-check text-2xl"></i>
         <div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide uppercase">KFC QA ROCC AUDIT APP</h1>
-          <p class="text-[11px] text-red-100">Ghi nhận lỗi & Xuất PDF trực tiếp trên điện thoại</p>
+          <h1 class="text-base md:text-xl font-black tracking-wide uppercase leading-tight">KFC QA ROCC AUDIT</h1>
+          <p class="text-[10px] text-red-100">Ghi nhận lỗi & Xuất PDF trực tiếp trên điện thoại</p>
         </div>
       </div>
-      <div class="flex items-center space-x-2 w-full md:w-auto justify-end">
-        <button onclick="resetForm()" class="bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-2 rounded-lg transition">
-          <i class="fa-solid fa-rotate-left mr-1"></i> Làm mới
+      <div class="flex items-center space-x-2">
+        <button onclick="resetForm()" title="Làm mới bảng" class="bg-white/10 hover:bg-white/20 text-white text-xs px-2.5 py-1.5 rounded-lg transition flex items-center">
+          <i class="fa-solid fa-rotate-left mr-1"></i> <span class="hidden sm:inline">Làm mới</span>
         </button>
-        <button onclick="downloadDirectPDF()" class="bg-white text-[#C41230] hover:bg-red-50 font-bold text-xs md:text-sm px-3.5 py-2 rounded-lg shadow transition flex items-center">
-          <i class="fa-solid fa-download mr-1.5 text-red-600"></i> Tải PDF Trực Tiếp
+        <button onclick="downloadDirectPDF()" class="bg-white text-[#C41230] hover:bg-red-50 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center">
+          <i class="fa-solid fa-file-pdf mr-1 text-red-600"></i> Xuất PDF
         </button>
       </div>
     </div>
@@ -68,47 +99,68 @@
   <!-- Main Container -->
   <main class="max-w-6xl mx-auto p-3.5 md:p-6">
 
-    <!-- Store Information Card -->
+    <!-- Store Information Card: ĐỂ TRỐNG TOÀN BỘ ĐỂ TỰ ĐIỀN -->
     <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-5 mb-5 no-print">
-      <h2 class="text-sm md:text-base font-bold text-[#C41230] uppercase mb-3 flex items-center">
-        <i class="fa-solid fa-store mr-2"></i> Thông Tin Đợt Đánh Giá Nhà Hàng
-      </h2>
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-sm md:text-base font-bold text-[#C41230] uppercase flex items-center">
+          <i class="fa-solid fa-store mr-2"></i> Thông Tin Đợt Đánh Giá Nhà Hàng
+        </h2>
+        <span class="text-[11px] text-gray-500 italic">* Tự điền theo thực tế</span>
+      </div>
+      
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+        <!-- Tên nhà hàng -->
         <div class="md:col-span-2">
-          <label class="block text-gray-600 font-medium text-xs mb-1">Tên nhà hàng:</label>
-          <input type="text" id="storeName" value="KFC HOAN KIEM – HA NOI (HAN-HKL)" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Tên nhà hàng:</label>
+          <input type="text" id="storeName" placeholder="Ví dụ: KFC Hoàn Kiếm, KFC Lò Sũ..." class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Mã CH / Địa chỉ -->
         <div class="md:col-span-2">
-          <label class="block text-gray-600 font-medium text-xs mb-1">Mã CH / Địa chỉ:</label>
-          <input type="text" id="storeAddr" value="87 Phố Lò Sũ, Hoàn Kiếm, Hà Nội" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Mã CH / Địa chỉ nhà hàng:</label>
+          <input type="text" id="storeAddr" placeholder="Ví dụ: 87 Phố Lò Sũ, Hoàn Kiếm, Hà Nội (84K278)..." class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Đánh giá viên QA -->
         <div>
-          <label class="block text-gray-600 font-medium text-xs mb-1">Đánh giá viên (QA):</label>
-          <input type="text" id="qaName" value="Quang Vinh Le Canh" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Đánh giá viên (QA):</label>
+          <input type="text" id="qaName" placeholder="Nhập họ và tên QA..." class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Quản lý ca / RGM -->
         <div>
-          <label class="block text-gray-600 font-medium text-xs mb-1">Quản lý ca / RGM:</label>
-          <input type="text" id="mgrName" value="Chị Linh" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Quản lý ca / RGM:</label>
+          <input type="text" id="mgrName" placeholder="Nhập tên Quản lý ca..." class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Ngày đánh giá -->
         <div>
-          <label class="block text-gray-600 font-medium text-xs mb-1">Ngày đánh giá:</label>
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Ngày đánh giá:</label>
           <input type="date" id="auditDate" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Giờ bắt đầu -->
         <div>
-          <label class="block text-gray-600 font-medium text-xs mb-1">Giờ bắt đầu:</label>
-          <input type="time" id="auditTime" value="10:42" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Giờ bắt đầu kiểm tra:</label>
+          <input type="time" id="auditTime" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Thời lượng đánh giá -->
         <div>
-          <label class="block text-gray-600 font-medium text-xs mb-1">Thời lượng đánh giá:</label>
-          <input type="text" id="auditDuration" value="2 h 27 m" placeholder="VD: 2 h 30 m" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Thời lượng đánh giá:</label>
+          <input type="text" id="auditDuration" placeholder="Ví dụ: 2 h 27 m" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
         </div>
+
+        <!-- Loại hình đánh giá (Tự điền tự do) -->
         <div class="md:col-span-3">
-          <label class="block text-gray-600 font-medium text-xs mb-1">Loại hình đánh giá:</label>
-          <select id="auditType" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none font-medium text-gray-700">
-            <option value="3rd-P ROCC Audit">3rd-P ROCC Audit</option>
-            <option value="Kiểm tra QA Định kỳ nội bộ">Kiểm tra QA Định kỳ nội bộ</option>
-            <option value="Đánh giá An toàn Thực phẩm (ATTP)">Đánh giá An toàn Thực phẩm (ATTP)</option>
-          </select>
+          <label class="block text-gray-700 font-semibold text-xs mb-1">Loại hình đánh giá:</label>
+          <input type="text" id="auditType" list="auditTypeSuggestions" placeholder="Nhập hoặc chọn loại hình (VD: 3rd-P ROCC, ATTP, Kiểm tra định kỳ...)" class="w-full border border-gray-300 rounded-lg p-2 text-xs md:text-sm focus:ring-2 focus:ring-red-500 outline-none">
+          <datalist id="auditTypeSuggestions">
+            <option value="3rd-P ROCC Audit">
+            <option value="Đánh giá An toàn Thực phẩm (ATTP)">
+            <option value="Kiểm tra QA Định kỳ nội bộ">
+            <option value="Kiểm tra Đột xuất Nhà hàng">
+          </datalist>
         </div>
       </div>
     </section>
@@ -118,12 +170,12 @@
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
         <div>
           <h2 class="text-base md:text-lg font-bold text-gray-800 flex items-center">
-            <i class="fa-solid fa-list-check text-red-600 mr-2"></i> Danh Mục Kiểm Tra (Checklist)
+            <i class="fa-solid fa-list-check text-red-600 mr-2"></i> Danh Mục Kiểm Tra ROCC
           </h2>
-          <p class="text-xs text-gray-500">Mục nào vi phạm bấm chọn "LỖI" để tải ảnh lỗi và tự viết hướng dẫn. Mục "ĐẠT" sẽ tự ẩn khi xuất PDF.</p>
+          <p class="text-xs text-gray-500">Mục vi phạm bấm chọn "LỖI" để chụp ảnh và viết hướng dẫn. Mục "ĐẠT" sẽ tự ẩn khi xuất PDF.</p>
         </div>
         <div class="bg-red-50 text-red-700 font-semibold px-3 py-1.5 rounded-full text-xs border border-red-200 shrink-0">
-          Tổng lỗi ghi nhận: <span id="errorCount" class="font-bold text-sm md:text-base">0</span>
+          Tổng lỗi ghi nhận: <span id="errorCount" class="font-bold text-sm md:text-base text-[#C41230]">0</span>
         </div>
       </div>
 
@@ -133,7 +185,7 @@
       </div>
 
       <!-- Bottom Action Buttons -->
-      <div class="mt-8 bg-white p-4 rounded-xl shadow-sm border border-gray-200 text-center space-y-3 pb-6">
+      <div class="mt-8 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-200 text-center space-y-3 pb-6">
         <h3 class="text-sm font-bold text-gray-700 uppercase">Hoàn tất kiểm tra & Xuất Biên Bản Lỗi</h3>
         <div class="flex flex-col sm:flex-row justify-center gap-3">
           <button onclick="downloadDirectPDF()" class="bg-[#C41230] hover:bg-red-700 text-white font-bold text-sm md:text-base px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center">
@@ -147,39 +199,39 @@
       </div>
     </section>
 
-    <!-- KHU VỰC BÁO CÁO PDF ĐỐI CHIẾU: Dùng cho xuất PDF & In ấn -->
-    <section id="printReportSection" class="print-only bg-white p-4 md:p-6 text-gray-900">
+    <!-- KHU VỰC BÁO CÁO PDF: Xuất file & In ấn -->
+    <section id="printReportSection" class="print-only bg-white text-gray-900">
       <!-- Report Header -->
-      <div class="border-b-2 border-[#C41230] pb-3 mb-5">
+      <div class="border-b-2 border-[#C41230] pb-3 mb-4">
         <div class="flex justify-between items-start">
           <div>
-            <h1 class="text-xl md:text-2xl font-bold text-[#C41230] uppercase">BIÊN BẢN KHẮC PHỤC LỖI ROCC & ATTP</h1>
-            <p class="text-xs md:text-sm font-semibold text-gray-700 mt-0.5">HỆ THỐNG NHÀ HÀNG KFC VIỆT NAM</p>
+            <h1 class="text-xl font-bold text-[#C41230] uppercase tracking-tight">BIÊN BẢN KHẮC PHỤC LỖI ROCC & ATTP</h1>
+            <p class="text-xs font-semibold text-gray-700 mt-0.5">HỆ THỐNG NHÀ HÀNG KFC VIỆT NAM</p>
           </div>
           <div class="text-right text-[11px] text-gray-600">
             <p>Thời gian xuất: <span id="printGeneratedDate"></span></p>
-            <p class="text-red-600 font-bold text-xs md:text-sm mt-0.5">TỔNG LỖI CẦN KHẮC PHỤC: <span id="printTotalErrors">0</span></p>
+            <p class="text-red-600 font-bold text-xs mt-0.5">TỔNG LỖI CẦN XỬ LÝ: <span id="printTotalErrors">0</span></p>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-x-6 gap-y-1 mt-3 text-xs bg-gray-50 p-2.5 rounded border border-gray-200">
-          <p><span class="font-bold text-gray-700">Nhà hàng:</span> <span id="printStoreName"></span></p>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1 mt-3 text-xs bg-gray-50 p-2.5 rounded border border-gray-200">
+          <p><span class="font-bold text-gray-700">Tên nhà hàng:</span> <span id="printStoreName"></span></p>
           <p><span class="font-bold text-gray-700">Đánh giá viên (QA):</span> <span id="printQaName"></span></p>
-          <p><span class="font-bold text-gray-700">Địa chỉ:</span> <span id="printStoreAddr"></span></p>
-          <p><span class="font-bold text-gray-700">Quản lý ca:</span> <span id="printMgrName"></span></p>
-          <p><span class="font-bold text-gray-700">Ngày đánh giá:</span> <span id="printAuditDate"></span> (<span id="printAuditTime"></span>)</p>
+          <p><span class="font-bold text-gray-700">Địa chỉ / Mã CH:</span> <span id="printStoreAddr"></span></p>
+          <p><span class="font-bold text-gray-700">Quản lý ca / RGM:</span> <span id="printMgrName"></span></p>
+          <p><span class="font-bold text-gray-700">Ngày đánh giá:</span> <span id="printAuditDate"></span> <span id="printAuditTime"></span></p>
           <p><span class="font-bold text-gray-700">Thời lượng đánh giá:</span> <span id="printAuditDuration"></span></p>
           <p class="col-span-2"><span class="font-bold text-gray-700">Loại hình đánh giá:</span> <span id="printAuditType"></span></p>
         </div>
       </div>
 
       <!-- Container danh sách chỉ các lỗi -->
-      <div id="printErrorsContainer" class="space-y-5">
+      <div id="printErrorsContainer" class="space-y-4">
         <!-- Rendered items with error only -->
       </div>
 
       <!-- Ký biên bản -->
-      <div class="page-break grid grid-cols-2 gap-8 text-center text-xs mt-8 pt-5 border-t border-gray-300">
+      <div class="page-break grid grid-cols-2 gap-8 text-center text-xs mt-6 pt-4 border-t border-gray-300">
         <div>
           <p class="font-bold uppercase text-gray-700">ĐẠI DIỆN NHÀ HÀNG / QUẢN LÝ CA</p>
           <p class="italic text-gray-500 mt-1">(Ký và ghi rõ họ tên)</p>
@@ -196,7 +248,7 @@
   </main>
 
   <script>
-    // Dữ liệu tiêu chuẩn ROCC
+    // Dữ liệu tiêu chuẩn ROCC KFC
     const checklistData = [
       {
         id: 1,
@@ -279,7 +331,7 @@
 
     const auditResults = {};
 
-    // Gán ngày mặc định là hôm nay
+    // Ngày đánh giá mặc định là hôm nay
     document.getElementById('auditDate').valueAsDate = new Date();
 
     // Render danh sách tiêu chuẩn
@@ -308,7 +360,7 @@
         }`;
 
         card.innerHTML = `
-          <div class="flex flex-col md:flex-row md:items-start justify-between gap-2.5">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-2">
             <div class="flex-1">
               <div class="flex items-center gap-2 mb-1">
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded ${
@@ -321,14 +373,14 @@
 
             <!-- Nút chọn ĐẠT / LỖI -->
             <div class="flex items-center gap-2 shrink-0 self-end md:self-auto mt-1 md:mt-0">
-              <button onclick="setStatus(${item.id}, 'Đạt')" class="px-3.5 py-1.5 md:py-2 text-xs font-bold rounded-lg border transition ${
+              <button onclick="setStatus(${item.id}, 'Đạt')" class="px-3 py-1.5 md:py-2 text-xs font-bold rounded-lg border transition ${
                 res.status === 'Đạt'
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                   : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
               }">
                 <i class="fa-solid fa-circle-check mr-1"></i> ĐẠT
               </button>
-              <button onclick="setStatus(${item.id}, 'Lỗi')" class="px-3.5 py-1.5 md:py-2 text-xs font-bold rounded-lg border transition ${
+              <button onclick="setStatus(${item.id}, 'Lỗi')" class="px-3 py-1.5 md:py-2 text-xs font-bold rounded-lg border transition ${
                 res.status === 'Lỗi'
                   ? 'bg-red-600 text-white border-red-600 shadow-sm'
                   : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
@@ -338,27 +390,25 @@
             </div>
           </div>
 
-          <!-- Khu vực chi tiết vi phạm & Hướng dẫn (Hiện khi bấm LỖI) -->
+          <!-- Chi tiết vi phạm & Hướng dẫn khắc phục (Chỉ hiện khi LỖI) -->
           <div id="error-section-${item.id}" class="mt-3 pt-3 border-t border-red-200 ${isError ? 'block' : 'hidden'}">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
 
               <!-- CỘT 1: LỖI VI PHẠM THỰC TẾ -->
               <div class="bg-white p-3 rounded-lg border border-red-200">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-bold text-red-700 flex items-center">
-                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> 1. Ghi nhận vi phạm
-                  </span>
-                </div>
+                <span class="text-xs font-bold text-red-700 flex items-center mb-1.5">
+                  <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> 1. Ghi nhận vi phạm thực tế
+                </span>
 
-                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Mô tả vi phạm thực tế của QA:</label>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">Mô tả vi phạm của QA:</label>
                 <textarea 
                   rows="2" 
-                  placeholder="Ví dụ: Giẻ lau để dưới sàn cạnh bồn rửa; Gà chiên thiếu vảy..." 
-                  class="w-full text-xs p-2 border border-red-300 rounded-lg focus:ring-1 focus:ring-red-500 outline-none mb-2.5"
+                  placeholder="Ghi nhận lỗi tại cửa hàng..." 
+                  class="w-full text-xs p-2 border border-red-300 rounded-lg focus:ring-1 focus:ring-red-500 outline-none mb-2"
                   oninput="updateNotes(${item.id}, this.value)"
                 >${res.notes}</textarea>
 
-                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Ảnh lỗi vi phạm:</label>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">Ảnh lỗi vi phạm:</label>
                 <div class="flex items-center gap-2">
                   <label class="cursor-pointer bg-red-50 hover:bg-red-100 text-red-700 text-xs px-3 py-1.5 rounded-lg border border-red-200 flex items-center transition">
                     <i class="fa-solid fa-camera mr-1.5"></i> Chụp / Tải Ảnh Lỗi
@@ -371,8 +421,8 @@
 
                 <div class="mt-2 ${res.errorImageSrc ? 'block' : 'hidden'}">
                   <div class="relative inline-block border border-gray-300 rounded overflow-hidden">
-                    <img src="${res.errorImageSrc || ''}" class="h-20 w-28 md:h-24 md:w-32 object-cover">
-                    <button onclick="removeImage(${item.id}, 'errorImageSrc')" title="Xóa ảnh" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-700">
+                    <img src="${res.errorImageSrc || ''}" class="h-20 w-28 object-cover">
+                    <button onclick="removeImage(${item.id}, 'errorImageSrc')" title="Xóa ảnh" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow">
                       &times;
                     </button>
                   </div>
@@ -381,24 +431,22 @@
 
               <!-- CỘT 2: HƯỚNG DẪN KHẮC PHỤC -->
               <div class="bg-white p-3 rounded-lg border border-emerald-200">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-bold text-emerald-800 flex items-center">
-                    <i class="fa-solid fa-wrench mr-1.5"></i> 2. Hướng dẫn khắc phục (QA tự viết)
-                  </span>
-                </div>
+                <span class="text-xs font-bold text-emerald-800 flex items-center mb-1.5">
+                  <i class="fa-solid fa-wrench mr-1.5"></i> 2. Hướng dẫn hành động khắc phục
+                </span>
 
-                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Nội dung hướng dẫn hành động:</label>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">Nội dung hướng dẫn của QA:</label>
                 <textarea 
                   rows="2" 
-                  placeholder="QA tự nhập hướng dẫn khắc phục cụ thể..." 
-                  class="w-full text-xs p-2 border border-emerald-300 rounded-lg focus:ring-1 focus:ring-emerald-500 outline-none mb-2.5"
+                  placeholder="QA chỉnh sửa hoặc viết hướng dẫn chi tiết..." 
+                  class="w-full text-xs p-2 border border-emerald-300 rounded-lg focus:ring-1 focus:ring-emerald-500 outline-none mb-2"
                   oninput="updateCorrective(${item.id}, this.value)"
                 >${res.correctiveText}</textarea>
 
-                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Ảnh hướng dẫn / Ảnh mẫu đạt chuẩn:</label>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">Ảnh mẫu đạt chuẩn (nếu có):</label>
                 <div class="flex items-center gap-2">
                   <label class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs px-3 py-1.5 rounded-lg border border-emerald-200 flex items-center transition">
-                    <i class="fa-solid fa-image mr-1.5"></i> Tải Ảnh Hướng Dẫn
+                    <i class="fa-solid fa-image mr-1.5"></i> Tải Ảnh Mẫu Chuẩn
                     <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${item.id}, 'guideImageSrc')">
                   </label>
                   <span class="text-[11px] text-gray-500 italic">
@@ -408,8 +456,8 @@
 
                 <div class="mt-2 ${res.guideImageSrc ? 'block' : 'hidden'}">
                   <div class="relative inline-block border border-gray-300 rounded overflow-hidden">
-                    <img src="${res.guideImageSrc || ''}" class="h-20 w-28 md:h-24 md:w-32 object-cover">
-                    <button onclick="removeImage(${item.id}, 'guideImageSrc')" title="Xóa ảnh" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-700">
+                    <img src="${res.guideImageSrc || ''}" class="h-20 w-28 object-cover">
+                    <button onclick="removeImage(${item.id}, 'guideImageSrc')" title="Xóa ảnh" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow">
                       &times;
                     </button>
                   </div>
@@ -439,7 +487,7 @@
       auditResults[id].correctiveText = text;
     }
 
-    // Nén ảnh tự động để giảm dung lượng file PDF
+    // Nén ảnh thông minh trước khi nạp vào bộ nhớ để chống tràn RAM trên Safari di động
     function handleImageUpload(event, id, fieldName) {
       const file = event.target.files[0];
       if (!file) return;
@@ -449,7 +497,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxDim = 800;
+          const maxDim = 800; // Giới hạn kích thước ảnh vừa chuẩn nét vừa nhẹ
           let width = img.width;
           let height = img.height;
 
@@ -466,7 +514,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          auditResults[id][fieldName] = canvas.toDataURL('image/jpeg', 0.75);
+          auditResults[id][fieldName] = canvas.toDataURL('image/jpeg', 0.7);
           renderChecklist();
         };
         img.src = e.target.result;
@@ -485,7 +533,7 @@
     }
 
     function resetForm() {
-      if (confirm("Bạn có chắc chắn muốn làm mới toàn bộ bảng đánh giá?")) {
+      if (confirm("Làm mới bảng đánh giá sẽ xóa các ghi chú và ảnh đã chụp. Bạn có chắc chắn?")) {
         checklistData.forEach(item => {
           auditResults[item.id] = { 
             status: "Đạt", 
@@ -495,6 +543,13 @@
             guideImageSrc: null 
           };
         });
+        document.getElementById('storeName').value = "";
+        document.getElementById('storeAddr').value = "";
+        document.getElementById('qaName').value = "";
+        document.getElementById('mgrName').value = "";
+        document.getElementById('auditDuration').value = "";
+        document.getElementById('auditTime').value = "";
+        document.getElementById('auditType').value = "";
         renderChecklist();
       }
     }
@@ -508,14 +563,19 @@
         return false;
       }
 
-      document.getElementById('printStoreName').innerText = document.getElementById('storeName').value;
-      document.getElementById('printStoreAddr').innerText = document.getElementById('storeAddr').value;
-      document.getElementById('printQaName').innerText = document.getElementById('qaName').value;
-      document.getElementById('printMgrName').innerText = document.getElementById('mgrName').value;
-      document.getElementById('printAuditDate').innerText = document.getElementById('auditDate').value;
-      document.getElementById('printAuditTime').innerText = document.getElementById('auditTime').value;
-      document.getElementById('printAuditDuration').innerText = document.getElementById('auditDuration').value;
-      document.getElementById('printAuditType').innerText = document.getElementById('auditType').value;
+      // Điền thông tin tự nhập (nếu để trống sẽ hiển thị dấu chấm hoặc Chưa ghi nhận)
+      document.getElementById('printStoreName').innerText = document.getElementById('storeName').value.trim() || "Chưa ghi nhận";
+      document.getElementById('printStoreAddr').innerText = document.getElementById('storeAddr').value.trim() || "Chưa ghi nhận";
+      document.getElementById('printQaName').innerText = document.getElementById('qaName').value.trim() || "Chưa ghi nhận";
+      document.getElementById('printMgrName').innerText = document.getElementById('mgrName').value.trim() || "Chưa ghi nhận";
+      document.getElementById('printAuditDate').innerText = document.getElementById('auditDate').value || "Chưa ghi nhận";
+      
+      const timeVal = document.getElementById('auditTime').value;
+      document.getElementById('printAuditTime').innerText = timeVal ? `(${timeVal})` : "";
+      
+      document.getElementById('printAuditDuration').innerText = document.getElementById('auditDuration').value.trim() || "Chưa ghi nhận";
+      document.getElementById('printAuditType').innerText = document.getElementById('auditType').value.trim() || "Kiểm tra chất lượng ROCC";
+      
       document.getElementById('printGeneratedDate').innerText = new Date().toLocaleString('vi-VN');
       document.getElementById('printTotalErrors').innerText = errorItems.length;
 
@@ -525,57 +585,57 @@
       errorItems.forEach((item, idx) => {
         const errData = auditResults[item.id];
         const errorCard = document.createElement('div');
-        errorCard.className = "page-break border border-gray-300 rounded-lg p-3.5 bg-white mb-4";
+        errorCard.className = "page-break border border-gray-300 rounded-lg p-3 bg-white mb-3";
 
         errorCard.innerHTML = `
-          <div class="flex justify-between items-center border-b pb-2 mb-2.5">
+          <div class="flex justify-between items-center border-b pb-1.5 mb-2">
             <div class="flex items-center gap-2">
-              <span class="bg-red-600 text-white font-bold text-xs px-2 py-0.5 rounded">LỖI #${idx + 1}</span>
+              <span class="bg-[#C41230] text-white font-bold text-xs px-2 py-0.5 rounded">LỖI #${idx + 1}</span>
               <span class="text-xs font-semibold text-gray-500 uppercase">${item.category}</span>
               <span class="text-xs font-bold text-red-700 font-mono">${item.code}</span>
             </div>
-            <span class="text-xs text-red-600 font-bold italic"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Vi phạm</span>
+            <span class="text-xs text-red-600 font-bold italic"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Cần khắc phục</span>
           </div>
 
-          <p class="text-xs md:text-sm font-bold text-gray-800 mb-2.5">${item.standard}</p>
+          <p class="text-xs md:text-sm font-bold text-gray-800 mb-2">${item.standard}</p>
 
           <div class="grid grid-cols-2 gap-3 text-xs">
-            <!-- CỘT TRÁI: HÌNH ẢNH & MÔ TẢ VI PHẠM -->
-            <div class="border border-red-200 rounded p-2.5 bg-red-50/20 flex flex-col justify-between">
+            <!-- CỘT TRÁI: ẢNH LỖI & MÔ TẢ -->
+            <div class="border border-red-200 rounded p-2 bg-red-50/20 flex flex-col justify-between">
               <div>
-                <p class="font-bold text-red-800 mb-1.5 flex items-center text-[11px]">
+                <p class="font-bold text-red-800 mb-1 flex items-center text-[11px]">
                   <i class="fa-solid fa-triangle-exclamation mr-1 text-red-600"></i> HÌNH ẢNH & GHI NHẬN VI PHẠM
                 </p>
                 <div class="h-36 w-full flex items-center justify-center bg-gray-100 rounded border border-gray-200 overflow-hidden mb-2">
                   ${
                     errData.errorImageSrc 
                       ? `<img src="${errData.errorImageSrc}" class="h-full w-full object-contain">`
-                      : `<span class="text-gray-400 italic text-[11px]">Không có ảnh vi phạm</span>`
+                      : `<span class="text-gray-400 italic text-[11px]">Không có ảnh chụp</span>`
                   }
                 </div>
               </div>
-              <div class="bg-white p-2 rounded border border-red-100 text-gray-800 italic text-[11px]">
-                <span class="font-bold text-gray-700 not-italic block mb-0.5">Nhận xét của QA:</span>
+              <div class="bg-white p-2 rounded border border-red-100 text-gray-800 text-[11px]">
+                <span class="font-bold text-gray-700 block mb-0.5">Nhận xét của QA:</span>
                 ${errData.notes ? errData.notes : "Chưa tuân thủ tiêu chuẩn tại thời điểm kiểm tra."}
               </div>
             </div>
 
-            <!-- CỘT PHẢI: ẢNH MẪU CHUẨN & HƯỚNG DẪN KHẮC PHỤC -->
-            <div class="border border-emerald-200 rounded p-2.5 bg-emerald-50/20 flex flex-col justify-between">
+            <!-- CỘT PHẢI: ẢNH MẪU & HƯỚNG DẪN KHẮC PHỤC -->
+            <div class="border border-emerald-200 rounded p-2 bg-emerald-50/20 flex flex-col justify-between">
               <div>
-                <p class="font-bold text-emerald-800 mb-1.5 flex items-center text-[11px]">
-                  <i class="fa-solid fa-check-double mr-1 text-emerald-600"></i> ẢNH HƯỚNG DẪN & HÀNH ĐỘNG
+                <p class="font-bold text-emerald-800 mb-1 flex items-center text-[11px]">
+                  <i class="fa-solid fa-check-double mr-1 text-emerald-600"></i> ẢNH MẪU & HÀNH ĐỘNG KHẮC PHỤC
                 </p>
                 <div class="h-36 w-full flex items-center justify-center bg-gray-100 rounded border border-gray-200 overflow-hidden mb-2">
                   ${
                     errData.guideImageSrc 
                       ? `<img src="${errData.guideImageSrc}" class="h-full w-full object-contain">`
-                      : `<span class="text-gray-400 italic text-[11px]">Không có ảnh hướng dẫn</span>`
+                      : `<span class="text-gray-400 italic text-[11px]">Không có ảnh mẫu</span>`
                   }
                 </div>
               </div>
               <div class="bg-white p-2 rounded border border-emerald-100 text-gray-800 text-[11px]">
-                <span class="font-bold text-emerald-700 block mb-0.5">Hướng dẫn khắc phục của QA:</span>
+                <span class="font-bold text-emerald-700 block mb-0.5">Hướng dẫn khắc phục:</span>
                 ${errData.correctiveText ? errData.correctiveText : item.defaultCorrective}
               </div>
             </div>
@@ -588,40 +648,102 @@
       return true;
     }
 
-    // TÍNH NĂNG: TẢI FILE PDF TRỰC TIẾP
+    // XUẤT FILE PDF TỐI ƯU 100% CHO ĐIỆN THOẠI & MÁY TÍNH
     function downloadDirectPDF() {
       if (!preparePrintSection()) return;
 
-      const printEl = document.getElementById('printReportSection');
       const overlay = document.getElementById('loadingOverlay');
       overlay.classList.remove('hidden');
 
-      printEl.classList.remove('print-only');
-      printEl.style.display = 'block';
+      const printEl = document.getElementById('printReportSection');
+      // Thêm class chuẩn hóa khổ A4
+      printEl.classList.add('rendering-pdf');
 
-      const storeNameClean = document.getElementById('storeName').value.replace(/[^a-zA-Z0-9]/g, '_');
-      const filename = `KFC_BaoCao_Loi_ROCC_${storeNameClean}.pdf`;
+      const rawStore = document.getElementById('storeName').value.trim() || 'NhaHang';
+      const cleanStore = rawStore.replace(/[^a-zA-Z0-9à-ỹÀ-Ỹ]/g, '_');
+      const filename = `KFC_BaoCao_Loi_ROCC_${cleanStore}.pdf`;
 
+      // Cấu hình tối ưu dung lượng và bộ nhớ cho thiết bị di động
       const opt = {
-        margin: [8, 8, 8, 8],
+        margin: [6, 6, 6, 6],
         filename: filename,
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
+        image: { type: 'jpeg', quality: 0.85 },
+        html2canvas: { 
+          scale: 1.5, // Giảm scale xuống 1.5 chống quá tải RAM trên điện thoại
+          useCORS: true, 
+          logging: false,
+          scrollY: 0,
+          scrollX: 0,
+          windowWidth: 794
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      html2pdf().set(opt).from(printEl).save().then(() => {
-        printEl.classList.add('print-only');
-        printEl.style.display = '';
+      // Xuất sang dạng Blob để kích hoạt chia sẻ / lưu trực tiếp
+      html2pdf().set(opt).from(printEl).output('blob').then(function(pdfBlob) {
+        printEl.classList.remove('rendering-pdf');
         overlay.classList.add('hidden');
+
+        const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+        // ƯU TIÊN 1: Trình đơn chia sẻ di động (Lưu vào Tệp iPhone, gửi qua Zalo, Drive...)
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          navigator.share({
+            files: [pdfFile],
+            title: filename,
+            text: 'Biên bản khắc phục lỗi QA ROCC - KFC Việt Nam'
+          }).catch(err => {
+            // Nếu người dùng đóng hộp thoại chia sẻ, chuyển sang popup tải trực tiếp
+            showDownloadModal(pdfBlob, filename);
+          });
+        } else {
+          // ƯU TIÊN 2: Mở modal tải trực tiếp hoặc tự động tải về
+          showDownloadModal(pdfBlob, filename);
+        }
       }).catch(err => {
-        console.error(err);
-        printEl.classList.add('print-only');
-        printEl.style.display = '';
+        console.error("Lỗi xuất PDF:", err);
+        printEl.classList.remove('rendering-pdf');
         overlay.classList.add('hidden');
-        alert("Có lỗi khi tạo file PDF, đang chuyển sang chế độ in trình duyệt...");
+        alert("Điện thoại đang chặn tính năng tạo PDF tự động. Hệ thống sẽ mở hộp thoại in của trình duyệt để bạn bấm Lưu PDF!");
         window.print();
       });
+    }
+
+    // Hiển thị modal hỗ trợ mở và tải file PDF
+    function showDownloadModal(blob, filename) {
+      const blobUrl = URL.createObjectURL(blob);
+      const modal = document.getElementById('downloadModal');
+      const openBtn = document.getElementById('modalOpenBtn');
+
+      openBtn.onclick = function() {
+        // Tạo thẻ a tải file tự động
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        // Mở thêm 1 tab xem trực tiếp phòng khi máy chặn tải
+        window.open(blobUrl, '_blank');
+        closeDownloadModal();
+      };
+
+      modal.classList.remove('hidden');
+
+      // Thử tự động kích hoạt tải ngầm 1 lần
+      try {
+        const autoLink = document.createElement('a');
+        autoLink.href = blobUrl;
+        autoLink.download = filename;
+        document.body.appendChild(autoLink);
+        autoLink.click();
+        document.body.removeChild(autoLink);
+      } catch(e) {}
+    }
+
+    function closeDownloadModal() {
+      document.getElementById('downloadModal').classList.add('hidden');
     }
 
     function openPrintDialog() {
